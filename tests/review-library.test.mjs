@@ -241,28 +241,18 @@ test('publications page: cards display all required fields', () => {
 // 10. Homepage direct access and separate prospect action
 // ---------------------------------------------------------------------------
 
-test('homepage: review cards link to their corresponding secure URLs', () => {
+test('homepage: keeps review library promotion off the institutional homepage', () => {
   const src = read('src/app/page.tsx')
-  // Library mode: the Review Library with this edition chosen (APRA's code
-  // first). Papermark mode: the edition's own stored link.
-  assert.match(src, /href=\{entryMode === "library" \? `\/review\/library\?edition=\$\{card\.id\}` : card\.secureUrl\}/)
-  assert.doesNotMatch(src, /entryMode === "rooms"|"\/review\/read"/, 'no card leads to the retired rooms entry')
-  assert.match(src, /slotKey=\{card\.slotKey\}/)
-  assert.match(src, /Access review copy/)
-  assert.match(src, /newTab/)
+  assert.doesNotMatch(src, /getReviewLibrary|reviewEntryMode|card\.secureUrl/)
+  assert.doesNotMatch(src, /id="review-editions"|id="complimentary-review"/)
+  assert.doesNotMatch(src, /Request Complimentary Review Access|Access review copy/)
 })
 
-test('homepage: keeps /review as a separate prospect CTA', () => {
-  const src = read('src/app/page.tsx')
-  const start = src.indexOf('<section id="publications"')
-  const section = src.slice(start, src.indexOf('</section>', start))
-  const cards = section.slice(section.indexOf('{reviewLibrary && ('))
-  const ctaStart = src.indexOf('<section id="complimentary-review"')
-  const cta = src.slice(ctaStart, src.indexOf('</section>', ctaStart))
-  assert.ok(cards.length > 0 && cta.length > 0)
-  assert.doesNotMatch(cards, /href="\/review"/, 'review cards never route to /review')
-  assert.match(cta, /href="\/review"/)
-  assert.match(cta, /Request Complimentary Review Access/)
+test('existing readers retain their review archive and sign-in routes', () => {
+  const archive = read('src/app/publications/page.tsx')
+  assert.match(archive, /getReviewPublicationArchive/)
+  assert.match(archive, /Access review copy/)
+  assert.match(read('src/app/review/library/page.tsx'), /requireReviewReader|requireProspect|getReviewReaderSession|reviewSession|ReviewLibrary|reviewReaderSession/)
 })
 
 // ---------------------------------------------------------------------------

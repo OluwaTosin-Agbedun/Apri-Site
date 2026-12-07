@@ -503,8 +503,8 @@ describe('PLM review card', () => {
     assert.equal(approvedTitleForSlot('AIU'), null)
   })
 
-  it('both surfaces render the same card fields, so one correction fixes both', () => {
-    for (const f of ['src/app/page.tsx', 'src/app/publications/page.tsx']) {
+  it('the review archive retains its approved card fields; the homepage no longer promotes review copies', () => {
+    for (const f of ['src/app/publications/page.tsx']) {
       const src = read(f)
       assert.match(src, /card\.publicationType/, f)
       assert.match(src, /card\.pubTitle/, f)

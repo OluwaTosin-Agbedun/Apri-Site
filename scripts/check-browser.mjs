@@ -165,7 +165,7 @@ try {
     const html = await response.text()
     if (path === "/") {
       assert.match(html, /href="\/publications\/browser-edition-/, "Seeded subscriber teasers must appear in the public build")
-      assert.ok(html.includes(`Review ${fixtures.categories[0].singularLabel}`), "Seeded offered review editions must appear in the public build")
+      assert.doesNotMatch(html, /id="review-editions"|id="complimentary-review"|Request Complimentary Review Access/, "Homepage must lead with intelligence rather than review access")
     }
     assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1, path)
     assert.ok(
@@ -347,12 +347,12 @@ try {
       for (const path of publicPaths)
         await audit(page, path, width, path === "/" ? "home" : path.slice(1))
       await page.goto(origin + "/")
-      const portal = page.getByRole("link", { name: "Client Portal", exact: true })
+      const portal = page.getByRole("banner").getByRole("link", { name: "Client Portal", exact: true })
       assert.equal(await portal.isVisible(), true, `Client Portal visible at ${width}px`)
       assert.equal(await portal.getAttribute("href"), "/portal")
       assert.equal(await page.locator("main form").count(), 0, "Homepage application removed")
       assert.equal(await page.locator("#subscriber-intelligence article").count(), 3, "Three published intelligence teasers")
-      assert.equal(await page.locator("#review-editions article").count(), 3, "Explicitly offered review editions remain visible")
+      assert.equal(await page.locator("#review-editions article").count(), 0, "Review promotions are absent from the homepage")
       if (width === 1440) {
         const headerLayout = await page.evaluate(() => {
           const header = document.querySelector("header")

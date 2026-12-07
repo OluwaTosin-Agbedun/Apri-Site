@@ -416,12 +416,13 @@ describe("the public cards, reversibly", () => {
     assert.ok(session > 0 && recheck > session, "the session is checked, then the assignment")
     assert.ok(recheck < open.indexOf("readerDocumentFor(") && recheck < open.indexOf("secureUrl"), "before any Papermark address is chosen")
   })
-  it("switching is owner-only and the homepage and Publications follow the setting", () => {
+  it("switching is owner-only and the existing review archive follows the setting", () => {
     const actions = read("src/app/actions/review-reader.ts")
     const fn = actions.slice(actions.indexOf("export async function setReviewEntryMode"))
     assert.ok(fn.indexOf("await requireOwner()") < fn.indexOf("getSql()"))
     assert.match(fn, /if \(mode !== "papermark" && mode !== "library"\) return/)
-    for (const p of ["src/app/page.tsx", "src/app/publications/page.tsx"]) {
+    assert.doesNotMatch(read("src/app/page.tsx"), /reviewEntryMode|getReviewLibrary/)
+    for (const p of ["src/app/publications/page.tsx"]) {
       const page = read(p)
       assert.match(page, /href=\{entryMode === "library" \? `\/review\/library\?edition=\$\{card\.id\}` : card\.secureUrl\}/)
       assert.doesNotMatch(page, /entryMode === "rooms"|"\/review\/read"/)

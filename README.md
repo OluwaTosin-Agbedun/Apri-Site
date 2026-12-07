@@ -648,7 +648,7 @@ by these health checks. See the Stage 4 guide below for limits and rollout.
 
 ## Current status and what still needs a live check
 
-Last updated **26 November 2026**.
+Last updated **7 December 2026**.
 
 **26 November simplification and remaining editorial work:** Stage 1 and the public
 UI refinement are merged into main (PRs #47 and #48, `61c5c89`). The refinement puts desktop navigation, the Athena
@@ -973,3 +973,55 @@ actual download inspection; this source-only change does not claim those copies 
 The historical [identity migration guide](docs/apra-identity-migration.md) remains a reference
 for compatibility and the source-to-hosting arrangements. Its old public-name wording is
 superseded by this update. The user handles the manual hosting sync after review and acceptance.
+
+
+## 7 December: intelligence-led interim homepage (day one)
+
+The homepage retains the existing architecture and approved identity. Both hero actions
+are prominent; the introduction is shorter. Review-library cards, review-copy links and
+the complimentary-review request section have been removed **from the homepage**.
+Existing `/review`, `/review/library` and publication-archive access routes remain intact.
+No authentication, entitlement, watermark, database, upload or email-provider changes
+are included. No Neon work or production data edits are required.
+
+- Latest Intelligence shows up to three published subscriber editions, newest first,
+  with uploaded actual covers, month/year, public copy and a Client Portal action.
+  Legacy `OPEN` means verified review; it is excluded rather than relabelled public.
+- `src/data/editorial.ts` is portable editorial content for the permanent platform.
+  `PUBLICATION_EDITORIAL`, keyed by existing ID or slug, accepts approved analytical
+  headlines, public 30–50-word summaries, coverage periods and optional issue labels.
+  Existing saved public titles/descriptions remain the fallback. Protected `summary`
+  fields are never used for public teaser copy.
+- The featured PLM follows the hero **only when** `OPEN_INSIGHTS` contains an approved,
+  dated PLM record with an actual cover and an unrestricted public HTTPS report link.
+  Approval means permission for public distribution and verification of that link
+  without signing in. Do not reuse a protected original or email-gated review link.
+- Open Insights now supports actual approved items with images, dates and attribution,
+  instead of homepage category placeholders. Approved OsitaInsight records populate
+  the separate black Perspectives from Our People section with ClearPath attribution.
+  Empty/unapproved sections stay hidden. Dates in the future do not go live early.
+- Selected Advisory Engagements displays only approved descriptions, at most two.
+  No confidential client information or illustrative claims have been added.
+- Boardroom uses pure black, stronger service request buttons and the original
+  compatible request values. Scenario planning is removed from its advertised copy.
+  The Athena Approach now connects developments to business decisions.
+- Leadership names, existing roles/credentials and uploaded team portraits are reused;
+  the full team remains on `/team`. Missing portraits are not replaced with stock images.
+- The shared graphite footer adds email support, Client Portal, Privacy Notice and
+  terms/reader-access information. No unverified WhatsApp number is displayed.
+
+**Content stage still needs:** the latest approved public PLM report/cover, approved
+edition-specific headlines and summaries, Election Matters and Africa Watch items
+(including Brazil, São Tomé and Príncipe and Morocco), approved OsitaInsight episodes
+and thumbnails, approval of the two anonymised engagements, missing portraits, and
+an approved support WhatsApp number. These are editorial dependencies, not completed
+content population. Nothing is published on behalf of the team without that clearance.
+
+**Checks:** `tests/home-editorial.test.mjs` covers date and publication selection,
+public-copy fallbacks and approved public-content rules. The existing review-access
+suite still tests its routes; homepage assertions now reflect the Chancellor's new
+instruction. `scripts/check-browser.mjs` also checks the absence of homepage review
+promotions while retaining isolated subscriber/review access checks.
+The user performs the manual Vercel sync after the branch is merged. Live publication
+links, real uploads and email/WhatsApp delivery require post-sync verification; local
+checks use invented data and never connect to production services.

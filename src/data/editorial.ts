@@ -26,8 +26,20 @@ export type ClientEngagement = {
   approved: boolean
 }
 
+/** Approved public copy only. Never paste a subscriber's analytical summary here. */
+export type PublicationEditorial = {
+  approved: boolean
+  headline: string
+  summary: string
+  coveragePeriod?: string
+  issueLabel?: string
+}
+
 // Awaiting the team's approved public links, visuals and engagement descriptions.
 // Never substitute a protected original, an email-gated review edition or a draft.
 export const OPEN_INSIGHTS: readonly OpenInsight[] = []
 export const CLIENT_ENGAGEMENTS: readonly ClientEngagement[] = []
 export const PUBLICATION_VISUALS: Readonly<Record<string, EditorialVisual>> = {}
+// Key by the existing publication ID or slug. The saved title/description remain
+// the fallback until the intelligence team clears edition-specific public copy.
+export const PUBLICATION_EDITORIAL: Readonly<Record<string, PublicationEditorial>> = {}

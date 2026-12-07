@@ -1,46 +1,52 @@
 import Link from "next/link"
-import PublicationCover from "@/components/PublicationCover"
-import { getPublicationCovers } from "@/lib/publication-covers"
-import { coverKey, type PublicationCover as Cover } from "@/lib/publication-cover"
+import Image from "next/image"
 import type { Metadata } from "next"
+import PublicationCover from "@/components/PublicationCover"
+import SiteHeader from "@/components/SiteHeader"
+import SiteFooter from "@/components/SiteFooter"
 import { CONTACT_EMAIL } from "@/config"
 import { BOARDROOM_OFFERINGS } from "@/data/services"
-import { CLIENT_ENGAGEMENTS, INSIGHT_STREAMS, PUBLICATION_VISUALS } from "@/data/editorial"
+import { TEAM_MEMBERS } from "@/data/team"
+import {
+  CLIENT_ENGAGEMENTS, OPEN_INSIGHTS, PUBLICATION_EDITORIAL, PUBLICATION_VISUALS,
+  type OpenInsight,
+} from "@/data/editorial"
 import { currentBrandCopy } from "@/lib/brand"
 import { publicMetadata } from "@/lib/seo"
 import { accessNotice } from "@/lib/delivery"
-import { reviewEntryMode } from "@/lib/review-reader"
-import { getPublishedPublications, getReviewLibrary, type Publication } from "@/lib/publications"
-import { AccessActionInline, AccessBadge } from "@/components/PublicationAccess"
-import SiteHeader from "@/components/SiteHeader"
-import SiteFooter from "@/components/SiteFooter"
-import TrackedAccessLink from "@/components/TrackedAccessLink"
+import { getPublishedPublications, type Publication } from "@/lib/publications"
+import { getPublicationCovers } from "@/lib/publication-covers"
+import { coverKey, type PublicationCover as Cover } from "@/lib/publication-cover"
+import { getTeamImages } from "@/lib/team-images"
+import {
+  approvedOpenInsights, latestIntelligence, publicationMonth, publicationPresentation,
+} from "@/lib/home-editorial"
 import styles from "./home.module.css"
 
 export const revalidate = 300
 export const metadata: Metadata = publicMetadata("/")
 const boardBriefingHref = `/request-briefing?type=${encodeURIComponent("Board Political & Regulatory Risk Briefing")}`
-const issueDate = (date: string) => new Intl.DateTimeFormat("en-GB", {
-  day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
-}).format(new Date(`${date}T12:00:00Z`))
 
 function PublicationCard({ doc, cover }: { doc: Publication; cover?: Cover | null }) {
-  const visual = cover === undefined ? PUBLICATION_VISUALS[doc.id] ?? PUBLICATION_VISUALS[doc.slug] : cover
+  const visual = cover ?? PUBLICATION_VISUALS[doc.id] ?? PUBLICATION_VISUALS[doc.slug]
+  const copy = publicationPresentation(doc, PUBLICATION_EDITORIAL[doc.id] ?? PUBLICATION_EDITORIAL[doc.slug])
+  const date = doc.editionDate && publicationMonth(doc.editionDate)
   return (
     <article className={styles.edition}>
       <PublicationCover cover={visual} className={styles.cover} />
       <div className={styles.editionCopy}>
         <div className={styles.editionMeta}>
           <span>{currentBrandCopy(doc.kicker || doc.productLine)}</span>
-          {doc.editionDate && <time dateTime={doc.editionDate}>{issueDate(doc.editionDate)}</time>}
-          <AccessBadge visibility={doc.visibility} />
+          {copy.issueLabel && <span>{copy.issueLabel}</span>}
+          {date && <time dateTime={doc.editionDate!}>{date}</time>}
         </div>
-        <h3><Link href={`/publications/${doc.slug}`}>{doc.title}</Link></h3>
-        <p className={styles.excerpt}>{currentBrandCopy(doc.description)}</p>
+        <h3><Link href={`/publications/${doc.slug}`}>{currentBrandCopy(copy.headline)}</Link></h3>
+        <p className={styles.excerpt}>{currentBrandCopy(copy.description)}</p>
+        {copy.coveragePeriod && <p className={styles.credit}>Coverage: {copy.coveragePeriod}</p>}
         <div className={styles.editionActions}>
-          <Link href={`/publications/${doc.slug}`}>Publication details</Link>
-          {/* Preserve the public gate. No subscriber document URL is rendered. */}
-          <AccessActionInline visibility={doc.visibility} openLinkUrl={doc.openLinkUrl} />
+          <Link href={`/publications/${doc.slug}`}>Explore this edition</Link>
+          {/* The portal checks the signed-in reader and assigned publications. */}
+          <Link href="/portal">Subscriber access</Link>
         </div>
         {doc.attribution && <p className={styles.credit}>{currentBrandCopy(doc.attribution)}</p>}
       </div>
@@ -48,16 +54,34 @@ function PublicationCard({ doc, cover }: { doc: Publication; cover?: Cover | nul
   )
 }
 
+function InsightCard({ item, video = false }: { item: OpenInsight; video?: boolean }) {
+  return (
+    <article className={styles.insight}>
+      <a href={item.href} className={styles.visualLink} aria-label={item.title}>
+        <Image src={item.visual.src} alt={item.visual.alt} width={640} height={360} unoptimized className={styles.insightImage} />
+      </a>
+      <p className={styles.credit}>{item.attribution} · <time dateTime={item.date}>{publicationMonth(item.date)}</time></p>
+      <h3><a href={item.href}>{item.title}</a></h3>
+      <p className={styles.body}>{item.description}</p>
+      <a href={item.href} className={styles.textLink}>{video ? "Watch episode" : "Read analysis"}</a>
+      {item.visual.credit && <p className={styles.credit}>{item.visual.credit}</p>}
+    </article>
+  )
+}
+
 export default async function HomePage() {
-  const [documents, reviewLibrary, entryMode, covers] = await Promise.all([
-    getPublishedPublications(), getReviewLibrary(), reviewEntryMode(), getPublicationCovers(),
+  const [documents, covers, teamImages] = await Promise.all([
+    getPublishedPublications(), getPublicationCovers(), getTeamImages(),
   ])
-  const latest = [...documents].sort((a, b) => (b.editionDate ?? "").localeCompare(a.editionDate ?? "")).slice(0, 3)
-  // These are only the owner's explicitly offered, verified review editions.
-  // A homepage limit does not withdraw editions: the complete archive stays linked.
-  const reviewEditions = [...(reviewLibrary?.items ?? [])]
-    .sort((a, b) => (b.editionDate ?? "").localeCompare(a.editionDate ?? "")).slice(0, 3)
-  const engagements = CLIENT_ENGAGEMENTS.filter(item => item.approved)
+  const latest = latestIntelligence(documents)
+  // Public research comes from explicitly cleared editorial records. Existing
+  // OPEN/review records are never relabelled as freely accessible research.
+  const insights = approvedOpenInsights(OPEN_INSIGHTS)
+  const featuredPlm = insights.find(item => item.stream === "political-landscape-monitor")
+  const publicResearch = insights.filter(item => item.stream !== "ositainsight" && item.id !== featuredPlm?.id).slice(0, 3)
+  const perspectives = insights.filter(item => item.stream === "ositainsight").slice(0, 2)
+  const engagements = CLIENT_ENGAGEMENTS.filter(item => item.approved).slice(0, 2)
+
   return (
     <div className={`min-h-screen bg-background ${styles.home}`}>
       <SiteHeader />
@@ -68,55 +92,39 @@ export default async function HomePage() {
             <p className={styles.positioning}>Understanding power. Informing strategy.</p>
           </div>
           <div className={styles.heroCopy}>
-            <p>Independent political, regulatory and political-economy intelligence for boards, executives, investors and institutions operating in Nigeria.</p>
-            <p>Continuing intelligence subscriptions. Confidential, bespoke advisory.</p>
+            <p>Independent political and regulatory intelligence, and confidential advisory for boards, executives and institutions operating in Nigeria.</p>
             <div className={styles.heroActions}>
               <Link href="/publications" className={styles.primaryButton}>Explore Our Intelligence</Link>
-              <Link href={boardBriefingHref} className={styles.textLink}>Request a Board Briefing</Link>
+              <Link href={boardBriefingHref} className={styles.secondaryButton}>Request a Board Briefing</Link>
             </div>
           </div>
         </header>
 
+        {featuredPlm && (
+          <section id="featured-research" aria-labelledby="featured-research-heading" className={styles.featuredResearch}>
+            <PublicationCover cover={featuredPlm.visual} className={styles.featuredCover} />
+            <div>
+              <p className={styles.researchLabel}>Public research · Athena Election Observatory</p>
+              <h2 id="featured-research-heading">{featuredPlm.title}</h2>
+              <p className={styles.credit}>Political Landscape Monitor · <time dateTime={featuredPlm.date}>{publicationMonth(featuredPlm.date)}</time></p>
+              <p className={styles.body}>{featuredPlm.description}</p>
+              <a href={featuredPlm.href} className={styles.textLink}>Read public report</a>
+            </div>
+          </section>
+        )}
+
         <section id="publications" aria-labelledby="latest-intelligence" className={styles.section}>
           <div className={styles.sectionHeading}>
             <h2 id="latest-intelligence">Latest Intelligence</h2>
-            <Link href="/publications" className={styles.textLink}>All publications</Link>
+            <Link href="/publications" className={styles.textLink}>Explore our publications</Link>
           </div>
-          {documents.length === 0 ? null : (
-            <div id="subscriber-intelligence">{latest.map(doc => <PublicationCard key={doc.id} doc={doc} cover={covers.get(coverKey("publication", doc.id)!)} />)}</div>
-          )}
-          {reviewLibrary && (
-            <div id="review-editions">
-              {reviewEditions.map((card) => {
-                const key = coverKey("review", card.id)!
-                const visual = covers.has(key) ? covers.get(key) : PUBLICATION_VISUALS[card.id]
-                return (
-                  <article key={card.slotKey} className={styles.edition}>
-                    <PublicationCover cover={visual} className={styles.cover} />
-                    <div className={styles.editionCopy}>
-                      <div className={styles.editionMeta}>
-                        <span>Complimentary review copy</span>
-                        <span>{card.slotKey === "PLM" ? "Athena Election Observatory" : card.publicationType}</span>
-                        {card.editionDate ? <time dateTime={card.editionDate}>{issueDate(card.editionDate)}</time> : card.editionLabel && <span>{card.editionLabel}</span>}
-                      </div>
-                      <h3>{card.pubTitle}</h3>
-                      <p className={styles.excerpt}>{currentBrandCopy(card.description)}</p>
-                      <TrackedAccessLink
-                        href={entryMode === "library" ? `/review/library?edition=${card.id}` : card.secureUrl}
-                        eventType="review_access_clicked"
-                        slotKey={card.slotKey}
-                        publicationId={card.id}
-                        papermarkDocumentId={card.papermarkDocumentId}
-                        newTab
-                        className={styles.textLink}
-                      >Access review copy</TrackedAccessLink>
-                    </div>
-                  </article>
-                )
-              })}
+          {latest.length > 0 ? (
+            <div id="subscriber-intelligence" className={styles.editions}>
+              {latest.map(doc => <PublicationCard key={doc.id} doc={doc} cover={covers.get(coverKey("publication", doc.id)!)} />)}
             </div>
+          ) : (
+            <p className={styles.body}>Explore our intelligence publications or speak with our team about the developments affecting your organisation.</p>
           )}
-          {latest.length === 0 && reviewEditions.length === 0 && <p className={styles.body}>Explore our publications and subscription options, or contact the intelligence team about current editions.</p>}
         </section>
 
         <section id="boardroom" aria-labelledby="boardroom-heading" className={styles.boardroom}>
@@ -139,7 +147,7 @@ export default async function HomePage() {
 
         {engagements.length > 0 && (
           <section id="client-engagements" aria-labelledby="engagements-heading" className={styles.section}>
-            <div className={styles.sectionHeading}><h2 id="engagements-heading">Selected Client Engagements</h2></div>
+            <div className={styles.sectionHeading}><h2 id="engagements-heading">Selected Advisory Engagements</h2></div>
             <div className={styles.engagements}>
               {engagements.map(item => (
                 <article key={item.id}>
@@ -151,20 +159,25 @@ export default async function HomePage() {
           </section>
         )}
 
-        <section id="open-insights" aria-labelledby="open-insights-heading" className={styles.section}>
-          <div className={styles.sectionHeading}>
-            <h2 id="open-insights-heading">Open Insights</h2>
-            <Link href="/open-insights" className={styles.textLink}>Explore public research</Link>
-          </div>
-          <div className={styles.streams}>
-            {INSIGHT_STREAMS.map(stream => (
-              <div key={stream.id}>
-                <h3><Link href={`/open-insights#${stream.id}`}>{stream.title}</Link></h3>
-                <p>{stream.attribution}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+        {publicResearch.length > 0 && (
+          <section id="open-insights" aria-labelledby="open-insights-heading" className={styles.section}>
+            <div className={styles.sectionHeading}>
+              <h2 id="open-insights-heading">Open Insights</h2>
+              <Link href="/open-insights" className={styles.textLink}>Explore public research</Link>
+            </div>
+            <div className={styles.insights}>{publicResearch.map(item => <InsightCard key={item.id} item={item} />)}</div>
+          </section>
+        )}
+
+        {perspectives.length > 0 && (
+          <section id="perspectives" aria-labelledby="perspectives-heading" className={styles.perspectives}>
+            <div className={styles.sectionHeading}>
+              <h2 id="perspectives-heading">Perspectives from Our People</h2>
+              <p className={styles.confidential}>OsitaInsight · ClearPath Media</p>
+            </div>
+            <div className={styles.perspectiveGrid}>{perspectives.map(item => <InsightCard key={item.id} item={item} video />)}</div>
+          </section>
+        )}
 
         <section id="athena-approach" aria-labelledby="approach-heading" className={styles.section}>
           <div className={styles.sectionHeading}>
@@ -172,36 +185,46 @@ export default async function HomePage() {
             <p className={styles.positioning}>Signal. Interpretation. Implication.</p>
           </div>
           <div className={styles.approach}>
-            <div><h3>What changed</h3><p>Identify material political, policy and regulatory developments.</p></div>
-            <div><h3>Why it matters</h3><p>Assess their implications for institutions, sectors and businesses.</p></div>
-            <div><h3>What to watch</h3><p>Identify emerging risks, scenarios and indicators of change.</p></div>
-          </div>
-          <div id="intelligence-team" className={styles.team}>
-            <div><h3>Our Intelligence Team</h3><p>Experience across government, public policy, economics and elections.</p></div>
-            <Link href="/team" className={styles.textLink}>Meet the team</Link>
+            <div><h3>What changed</h3><p>Identify material political, policy and regulatory developments that could affect your operating environment.</p></div>
+            <div><h3>Why it matters</h3><p>Assess their implications for business strategy, investment decisions, sector exposure and institutional risk.</p></div>
+            <div><h3>What to watch</h3><p>Identify emerging risks and indicators of change so decision-makers can prepare and respond.</p></div>
           </div>
         </section>
 
-        <section id="complimentary-review" aria-labelledby="complimentary-review-heading" className={styles.review}>
-          <div>
-            <h2 id="complimentary-review-heading">Complimentary Review</h2>
-            <p className={styles.body}>Experience our intelligence through a selection of publications, with verified access for approved readers.</p>
-            <Link href="/publications" className={styles.textLink}>Browse review editions</Link>
+        <section id="intelligence-team" aria-labelledby="team-heading" className={styles.section}>
+          <div className={styles.sectionHeading}>
+            <h2 id="team-heading">Our Leadership &amp; Intelligence Team</h2>
+            <Link href="/team" className={styles.textLink}>Meet the full team</Link>
           </div>
-          <Link href="/review" className={styles.secondaryButton}>Request Complimentary Review Access</Link>
+          <div className={styles.teamGrid}>
+            {TEAM_MEMBERS.slice(0, 4).map(member => {
+              const image = teamImages.get(member.key)
+              return (
+                <article key={member.key} className={styles.teamMember}>
+                  {image && <Image src={image.imageUrl} alt={image.altText || `Portrait of ${member.name}`} width={240} height={300} unoptimized className={styles.portrait} />}
+                  <div>
+                    <h3>{member.name}</h3>
+                    <p className={styles.teamRole}>{member.apriRole.replace(", Athena Strategic Advisory", "")}</p>
+                    <p className={styles.body}>{member.biography[0]}</p>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
         </section>
 
         <section id="access" aria-labelledby="subscription-heading" className={styles.section}>
           <div className={styles.contact}>
             <div>
-              <h2 id="subscription-heading">Subscriptions</h2>
-              <p className={styles.body}>Regular intelligence, an archive of assigned publications and secure access for individually named readers.</p>
+              <h2 id="subscription-heading">Continuing Intelligence</h2>
+              <p className={styles.body}>Regular analysis of political and regulatory developments, with intelligence tailored to support institutional and business decisions.</p>
               <Link href="/access" className={styles.textLink}>Discuss a subscription</Link>
             </div>
             <div id="contact">
               <h2>Contact Athena Strategic Advisory</h2>
-              <p className={styles.body}>Speak with our team about intelligence subscriptions or a bespoke briefing.</p>
+              <p className={styles.body}>For briefing enquiries, subscriptions or help accessing a publication, contact our team.</p>
               <a href={`mailto:${CONTACT_EMAIL}`} className={styles.textLink}>{CONTACT_EMAIL}</a>
+              <p className={styles.body}>Existing and invited readers: <Link href="/portal" className={styles.textLink}>Client Portal</Link></p>
             </div>
           </div>
           <details className={styles.accessNote}>

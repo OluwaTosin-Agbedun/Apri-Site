@@ -175,7 +175,7 @@ export const BOARDROOM_OFFERINGS: readonly {
 }[] = [
   {
     title: "Board Political & Regulatory Risk Briefings",
-    description: "Political and regulatory outlook, enterprise risk, scenario planning and board oversight.",
+    description: "Political and regulatory outlook, enterprise risk, regulatory exposure and board oversight.",
     ctaLabel: "Request a Board Briefing",
     briefingType: "Board Political & Regulatory Risk Briefing",
   },

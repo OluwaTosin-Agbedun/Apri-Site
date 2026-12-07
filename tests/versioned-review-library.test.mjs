@@ -167,8 +167,9 @@ test("review route remains and navigation omits its old item", () => {
   assert.doesNotMatch(header, /label: "Complimentary Review"/)
 })
 
-test("home and archive have separate review invitations", () => {
-  for (const source of [home, archivePage]) {
+test("review invitations stay in the archive and off the homepage", () => {
+  assert.doesNotMatch(home, /Request Complimentary Review Access|href="\/review"/)
+  for (const source of [archivePage]) {
     assert.match(source, /Request Complimentary Review Access/)
     assert.match(source, /href="\/review"/)
   }

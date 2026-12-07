@@ -1,47 +1,33 @@
 import Link from "next/link"
+import { CONTACT_EMAIL } from "@/config"
 import { siteOrigin } from "@/lib/site-config"
+import styles from "./SiteFooter.module.css"
 
 export default function SiteFooter() {
   return (
-    <footer className="pt-10 border-t border-hairline text-xs text-muted-foreground">
-      <div className="mb-8 max-w-3xl">
-        <p>
-          Athena Strategic Advisory<br />Political &amp; Regulatory Intelligence<br />{" "}
-          <a
-            href={siteOrigin()}
-            className="text-foreground hover:text-accent transition-colors"
-          >
-            {new URL(siteOrigin()).hostname}
-          </a>
-        </p>
+    <footer className={styles.footer}>
+      <div className={styles.columns}>
+        <div>
+          <p className={styles.identity}>Athena Strategic Advisory</p>
+          <p>Political &amp; Regulatory Intelligence</p>
+          <a href={siteOrigin()}>{new URL(siteOrigin()).hostname}</a>
+        </div>
+        <div>
+          <p className={styles.label}>Enquiries &amp; reader support</p>
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          <p>For subscriptions, briefings and publication access.</p>
+          <Link href="/portal">Client Portal</Link>
+        </div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-border/60">
-        <p>
-          &copy; {new Date().getFullYear()} Athena Strategic Advisory
-        </p>
-
-        <nav
-          className="flex flex-wrap items-center gap-5"
-          aria-label="Footer navigation"
-        >
-          <Link
-            href="/team"
-            className="hover:text-foreground transition-colors"
-          >
-            Our Intelligence Team
-          </Link>
-          <Link
-            href="/terms"
-            className="hover:text-foreground transition-colors"
-          >
-            Terms of use
-          </Link>
-          <Link
-            href="/privacy"
-            className="hover:text-foreground transition-colors"
-          >
-            Privacy
-          </Link>
+      <p className={styles.confidentiality}>
+        Subscriber intelligence is provided to authorised named readers. Please respect the confidentiality and circulation terms of each publication.
+      </p>
+      <div className={styles.bottom}>
+        <p>&copy; {new Date().getFullYear()} Athena Strategic Advisory</p>
+        <nav aria-label="Footer navigation">
+          <Link href="/team">Our Intelligence Team</Link>
+          <Link href="/terms">Terms of use &amp; reader access</Link>
+          <Link href="/privacy">Privacy Notice</Link>
         </nav>
       </div>
     </footer>

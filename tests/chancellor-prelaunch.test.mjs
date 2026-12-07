@@ -43,7 +43,7 @@ test('S1: masthead renders Athena Strategic Advisory on its own line with full n
 test('S2: hero uses approved headline and sub-copy', () => {
   const page = read('src/app/page.tsx')
   assert.match(page, /Athena Strategic Advisory/)
-  assert.match(page, /Independent political, regulatory and political-economy intelligence/)
+  assert.match(page, /Independent political and regulatory intelligence/)
   assert.match(read('src/lib/seo.ts'), /operating, investing and making strategic decisions in Nigeria/)
 })
 
@@ -68,13 +68,13 @@ test('S3: hero leads to intelligence and a preselected board briefing', () => {
 test('S4: publications section uses correct heading and copy', () => {
   const page = read('src/app/page.tsx')
   assert.match(page, /Latest Intelligence/)
-  assert.match(page, /currentBrandCopy\(doc\.description\)/)
-  assert.match(page, /AccessBadge visibility=\{doc\.visibility\}/)
+  assert.match(page, /currentBrandCopy\(copy\.description\)/)
+  assert.match(page, /Subscriber access/)
 })
 
-test('S4: empty publications state renders nothing, not a developer box', () => {
+test('S4: empty publications state gives a useful intelligence enquiry route', () => {
   const page = read('src/app/page.tsx')
-  assert.match(page, /documents\.length === 0 \? null/)
+  assert.match(page, /Explore our intelligence publications or speak with our team/)
 })
 
 // ---------------------------------------------------------------------------
@@ -106,8 +106,8 @@ test('S6: "Built for consequential decisions." section with approved copy', () =
   const page = read('src/app/page.tsx')
   const flat = page.replace(/\s+/g, ' ')
   assert.match(page, /Built for consequential decisions/)
-  assert.match(flat, /boards, executives, investors and institutions operating in Nigeria/)
-  assert.match(flat, /Continuing intelligence subscriptions\. Confidential, bespoke advisory/)
+  assert.match(flat, /boards, executives and institutions operating in Nigeria/)
+  assert.match(flat, /confidential advisory/)
 })
 
 // ---------------------------------------------------------------------------
@@ -122,8 +122,8 @@ test('S7: The Athena Approach includes the approved analytical descriptions', ()
   assert.match(page, /Why it matters/)
   assert.match(page, /What to watch/)
   assert.match(page, /Identify material political, policy and regulatory developments/)
-  assert.match(page, /Assess their implications for institutions, sectors and businesses/)
-  assert.match(page, /Identify emerging risks, scenarios and indicators of change/)
+  assert.match(page, /Assess their implications for business strategy, investment decisions, sector exposure and institutional risk/)
+  assert.match(page, /Identify emerging risks and indicators of change/)
 })
 
 // ---------------------------------------------------------------------------
