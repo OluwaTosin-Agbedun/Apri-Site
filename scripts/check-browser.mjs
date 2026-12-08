@@ -166,6 +166,8 @@ try {
     if (path === "/") {
       assert.match(html, /href="\/publications\/browser-edition-/, "Seeded subscriber teasers must appear in the public build")
       assert.doesNotMatch(html, /id="review-editions"|id="complimentary-review"|Request Complimentary Review Access/, "Homepage must lead with intelligence rather than review access")
+      assert.match(html, /id="featured-research"/, "The public AEO report is featured after the opening section")
+      assert.match(html, /href="\/research\/plm-issue-4-october-2026\.pdf"/, "Featured research links to its approved public copy")
     }
     assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1, path)
     assert.ok(
@@ -191,6 +193,17 @@ try {
   }
   assert.equal(new Set(titles).size, publicPaths.length)
   assert.equal(new Set(descriptions).size, publicPaths.length)
+  const publicPlm = await request("/research/plm-issue-4-october-2026.pdf", { headers: { host: "athenaadvisory.ng" } })
+  assert.equal(publicPlm.status, 200, "Public PLM opens without a reader session")
+  assert.match(publicPlm.headers.get("content-type") ?? "", /application\/pdf/)
+  assert.equal(Buffer.from(await publicPlm.arrayBuffer()).subarray(0, 5).toString(), "%PDF-")
+  record("Public PLM is an actual PDF, available without signing in")
+  const publicElectionMatters = await request("/research/election-matters-issue-22-november-2026.pdf", { headers: { host: "athenaadvisory.ng" } })
+  assert.equal(publicElectionMatters.status, 200, "Public Election Matters opens without a reader session")
+  assert.match(publicElectionMatters.headers.get("content-type") ?? "", /application\/pdf/)
+  assert.equal(Buffer.from(await publicElectionMatters.arrayBuffer()).subarray(0, 5).toString(), "%PDF-")
+  record("Public Election Matters is an actual PDF, available without signing in")
+
   const social = await request("/opengraph-image")
   assert.equal(social.status, 200)
   assert.match(social.headers.get("content-type"), /image\/png/)

@@ -648,7 +648,7 @@ by these health checks. See the Stage 4 guide below for limits and rollout.
 
 ## Current status and what still needs a live check
 
-Last updated **7 December 2026**.
+Last updated **8 December 2026**.
 
 **26 November simplification and remaining editorial work:** Stage 1 and the public
 UI refinement are merged into main (PRs #47 and #48, `61c5c89`). The refinement puts desktop navigation, the Athena
@@ -1025,3 +1025,52 @@ promotions while retaining isolated subscriber/review access checks.
 The user performs the manual Vercel sync after the branch is merged. Live publication
 links, real uploads and email/WhatsApp delivery require post-sync verification; local
 checks use invented data and never connect to production services.
+
+
+## 8 December: first public research editions
+
+The public Political Landscape Monitor **Issue No. 4, October 2026** is now the
+featured report immediately after the homepage opening section and an actual edition
+under Open Insights. Its original cover is extracted from the PDF, uncropped, rather
+than recreated. The analytical headline and short public description are based on
+its opening assessment. AEO attribution is explicit.
+
+- Original reporting period: **26 September–25 October 2026**.
+- Evidence cutoff: **2 November 2026**.
+- The source gives an edition month, not an exact publication day. Editorial dates
+  therefore accept a valid YYYY-MM as well as YYYY-MM-DD, without inventing a day.
+- The public copy is `public/research/plm-issue-4-october-2026.pdf`; the original cover
+  is `public/research/plm-issue-4-october-2026-cover.png`. These are intentionally public
+  assets from the AEO public publication catalogue, never subscriber originals.
+- The existing AEO source page is
+  <https://aeo.athenacentre.org/report/political-landscape-monitor-issue-4>.
+  Its embedded download data included a trailing `?download=1`; extraction removed
+  that URL suffix before strict base64 decoding and confirmed the 13-page original.
+  No AEO content, sharing permissions or source-site settings were changed.
+- A restricted relative `/research/<filename>.pdf` path is now accepted for cleared
+  public reports. It works on a preview or the production domain. Relative reader,
+  review, admin and API routes remain rejected. Both homepage and Open Insights
+  apply the same approval/date/link validation.
+- Open Insights displays human-readable month/year, issue, reporting period and
+  evidence cutoff. Portrait publication covers are contained, not cropped, with
+  cover and copy beside each other on desktop and stacked on mobile. A single
+  homepage research entry uses the available row instead of an empty card grid;
+  the featured PLM copy uses the full mobile width. Repeated image credits are
+  omitted when the same institution already appears in the entry's attribution.
+
+**Still awaiting:** the original Brazil, São Tomé and Príncipe and Morocco PDFs.
+Their AEO entries were located, but the current SharePoint sharing links did not
+provide the original files. A connected-account check also denied the Brazil link;
+no sharing permissions were changed. Election Matters Weekly Issue 22 and its cover
+were recovered separately. The user expressly confirmed that Issue 22 should be included
+despite the “planned” label. Its original PDF and cover retain that wording; no report
+content has been edited. It is a public Election Matters / Open Insights entry, with
+ClearPath Media · Powered by Athena Election Observatory attribution, coverage
+23–27 November 2026, edition date 30 November and evidence cutoff 25 November,
+19:00 WAT. It uses `/research/election-matters-issue-22-november-2026.pdf` and its
+matching `-cover.png` in the same public directory.
+
+No database, Neon, subscription, reader-permission, document-security or email changes
+are included. Publishing this branch still requires the user's manual Vercel sync.
+After that sync, verify the featured report and cover on the live homepage, the Open
+Insights entry and the anonymous PDF link. Repository checks use isolated test data.

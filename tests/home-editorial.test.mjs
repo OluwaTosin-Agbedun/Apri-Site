@@ -1,7 +1,9 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { readFileSync } from "node:fs"
+import { createHash } from "node:crypto"
 import { approvedOpenInsights, latestIntelligence, publicationMonth, publicationPresentation } from "../src/lib/home-editorial.ts"
+import { OPEN_INSIGHTS } from "../src/data/editorial.ts"
 
 const edition = (id, date, overrides = {}) => ({
   id, editionDate: date, isPublished: true, visibility: "L2",
@@ -40,11 +42,12 @@ test("public presentation never uses protected summaries or document URLs", () =
 
 test("publication dates are readable month/year and malformed dates never crash the homepage", () => {
   assert.equal(publicationMonth("2026-11-30"), "November 2026")
+  assert.equal(publicationMonth("2026-10"), "October 2026")
   assert.equal(publicationMonth("2028-02-29"), "February 2028")
-  for (const date of ["", "invalid", "2026-02-30", "2026-13-01", "2026-1-01", "2026-11-01T00:00:00Z"]) assert.equal(publicationMonth(date), null)
+  for (const date of ["", "invalid", "2026-02-30", "2026-13-01", "2026-13", "2026-00", "2026-1-01", "2026-11-01T00:00:00Z"]) assert.equal(publicationMonth(date), null)
 })
 
-test("public research requires approval, a real visual, attribution, valid published date and a public HTTPS link", () => {
+test("public research requires approval, a real visual, attribution, valid published date and a safe public link", () => {
   const approved = insight("approved", "2026-11-30")
   const items = [
     insight("draft", "2026-12-01", { approved: false }),
@@ -57,6 +60,45 @@ test("public research requires approval, a real visual, attribution, valid publi
   ]
   assert.deepEqual(approvedOpenInsights(items, "2026-12-07").map(item => item.id), ["approved", "older"])
   assert.deepEqual(approvedOpenInsights([], "2026-12-07"), [])
+})
+
+test("only explicit public research PDF paths are accepted as relative links", () => {
+  const permitted = insight("public-copy", "2026-10", { href: "/research/plm-issue-4-october-2026.pdf" })
+  const rejected = ["//example.org/report.pdf", "/portal/report.pdf", "/review/library", "/admin", "/api/download", "/research/../portal/report.pdf", "/research/report.pdf?reader=someone", "/research/report.exe", "/research/subfolder/report.pdf"].map((href, i) => insight(`invalid-relative-${i}`, "2026-10", { href }))
+  assert.deepEqual(approvedOpenInsights([permitted, ...rejected], "2026-12-08").map(item => item.id), ["public-copy"])
+  assert.deepEqual(approvedOpenInsights([{ ...permitted, approved: false }], "2026-12-08"), [])
+  assert.deepEqual(approvedOpenInsights([{ ...permitted, date: "2027-01" }], "2026-12-08"), [])
+})
+
+test("the first public PLM entry retains the verified original PDF and its edition metadata", () => {
+  const plm = OPEN_INSIGHTS.find(item => item.id === "aeo-plm-issue-4-october-2026")
+  assert.ok(plm)
+  assert.equal(plm.approved, true)
+  assert.equal(plm.attribution, "Athena Election Observatory")
+  assert.equal(plm.date, "2026-10", "no exact publication day is invented")
+  assert.equal(plm.edition, "Issue No. 4")
+  assert.equal(plm.coveragePeriod, "26 September–25 October 2026")
+  assert.equal(plm.evidenceCutoff, "2 November 2026")
+  assert.ok(plm.description.split(/\s+/).length >= 30 && plm.description.split(/\s+/).length <= 50)
+  const pdf = readFileSync(new URL(`../public${plm.href}`, import.meta.url))
+  assert.equal(pdf.subarray(0, 5).toString(), "%PDF-")
+  assert.equal(createHash("sha256").update(pdf).digest("hex"), "e17f958f7cb53a7c315d42217cce8bdadd153b4cef333ad54bd01a79f28a084a", "the already-public report must not be replaced with a different document")
+  const cover = readFileSync(new URL(`../public${plm.visual.src}`, import.meta.url))
+  assert.equal(cover.subarray(1, 4).toString(), "PNG")
+  assert.equal(OPEN_INSIGHTS.some(item => item.stream === "election-matters" && item.approved), true, "the user expressly approved the recovered copy")
+})
+
+test("Election Matters uses the confirmed original copy and its shared institutional attribution", () => {
+  const item = OPEN_INSIGHTS.find(item => item.id === "election-matters-weekly-issue-22")
+  assert.ok(item)
+  assert.equal(item.approved, true)
+  assert.equal(item.date, "2026-11-30")
+  assert.equal(item.coveragePeriod, "23–27 November 2026")
+  assert.equal(item.evidenceCutoff, "25 November 2026, 19:00 WAT")
+  assert.equal(item.attribution, "ClearPath Media · Powered by Athena Election Observatory")
+  assert.ok(item.description.split(/\s+/).length >= 30 && item.description.split(/\s+/).length <= 50)
+  const pdf = readFileSync(new URL(`../public${item.href}`, import.meta.url))
+  assert.equal(createHash("sha256").update(pdf).digest("hex"), "b2ce7d365d2395c177bdfabf1bf290ca999faa7db5fdd4b1bdb3071a7581be65", "the planned label and all original report content are retained")
 })
 
 test("homepage has no review promotion, while enquiry preselection and existing reader routes remain", () => {

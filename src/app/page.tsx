@@ -56,15 +56,18 @@ function PublicationCard({ doc, cover }: { doc: Publication; cover?: Cover | nul
 
 function InsightCard({ item, video = false }: { item: OpenInsight; video?: boolean }) {
   return (
-    <article className={styles.insight}>
+    <article className={video ? styles.videoInsight : styles.insight}>
       <a href={item.href} className={styles.visualLink} aria-label={item.title}>
-        <Image src={item.visual.src} alt={item.visual.alt} width={640} height={360} unoptimized className={styles.insightImage} />
+        <Image src={item.visual.src} alt={item.visual.alt} width={640} height={video ? 360 : 904} unoptimized className={video ? styles.insightImage : styles.insightCover} />
       </a>
-      <p className={styles.credit}>{item.attribution} · <time dateTime={item.date}>{publicationMonth(item.date)}</time></p>
+      <div className={styles.insightCopy}>
+      <p className={styles.credit}>{item.attribution}{item.edition && ` · ${item.edition}`} · <time dateTime={item.date}>{publicationMonth(item.date)}</time></p>
+      {item.coveragePeriod && <p className={styles.credit}>Reporting period: {item.coveragePeriod}</p>}
       <h3><a href={item.href}>{item.title}</a></h3>
       <p className={styles.body}>{item.description}</p>
       <a href={item.href} className={styles.textLink}>{video ? "Watch episode" : "Read analysis"}</a>
-      {item.visual.credit && <p className={styles.credit}>{item.visual.credit}</p>}
+      {item.visual.credit && item.visual.credit !== item.attribution && <p className={styles.credit}>{item.visual.credit}</p>}
+      </div>
     </article>
   )
 }
@@ -106,7 +109,8 @@ export default async function HomePage() {
             <div>
               <p className={styles.researchLabel}>Public research · Athena Election Observatory</p>
               <h2 id="featured-research-heading">{featuredPlm.title}</h2>
-              <p className={styles.credit}>Political Landscape Monitor · <time dateTime={featuredPlm.date}>{publicationMonth(featuredPlm.date)}</time></p>
+              <p className={styles.credit}>Political Landscape Monitor{featuredPlm.edition && ` · ${featuredPlm.edition}`} · <time dateTime={featuredPlm.date}>{publicationMonth(featuredPlm.date)}</time></p>
+              {featuredPlm.coveragePeriod && <p className={styles.credit}>Reporting period: {featuredPlm.coveragePeriod}{featuredPlm.evidenceCutoff && ` · Evidence cutoff: ${featuredPlm.evidenceCutoff}`}</p>}
               <p className={styles.body}>{featuredPlm.description}</p>
               <a href={featuredPlm.href} className={styles.textLink}>Read public report</a>
             </div>

@@ -34,7 +34,7 @@
 .cover { width: 104px; flex-shrink: 0; }
 .edition:first-child .cover { width: 142px; }
 .featuredResearch { display: flex; gap: 2.5rem; align-items: center; padding-block: 2.5rem; border-top: 1px solid var(--color-border); }
-.featuredResearch .textLink, .insight .textLink { margin-top: 1rem; }
+.featuredResearch .textLink, .insight .textLink, .videoInsight .textLink { margin-top: 1rem; }
 .featuredCover { width: 176px; flex-shrink: 0; }
 .researchLabel { font-size: .875rem; color: #565656; margin-bottom: .75rem; }
 .boardroom, .perspectives { background: var(--home-black); color: #fff; padding: 2.5rem; margin-bottom: 2.75rem; }
@@ -47,9 +47,14 @@
 .darkLink { display: inline-block; margin-top: 1rem; color: #ddd; text-decoration: underline; text-underline-offset: .25em; font-size: .9375rem; line-height: 1.6; }
 .darkLink:hover { color: #fff; }
 .boardroom :focus-visible, .perspectives :focus-visible { outline-color: #fff; }
-.insights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
-.insight h3 { margin-top: .75rem; }
-.insight h3 a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.insights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+.insight { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.insight:only-child { grid-column: 1 / -1; }
+.insightCopy { min-width: 0; }
+.insightCopy > .credit:first-child { margin-top: 0; }
+.insight h3, .videoInsight h3 { margin-top: .75rem; }
+.insight h3 a:hover, .videoInsight h3 a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.insightCover { width: 120px; height: auto; }
 .visualLink { display: block; }
 .insightImage { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; object-position: left; }
 .perspectiveGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; }
@@ -87,9 +92,11 @@
   .boardroomList, .approach, .contact, .engagements, .editions, .insights, .perspectiveGrid, .teamGrid { grid-template-columns: 1fr; gap: 1.75rem; }
   .edition, .featuredResearch { gap: 1rem; }
   .edition:first-child .cover, .cover { width: 80px; }
-  .featuredResearch { align-items: start; }
-  .featuredCover { width: 88px; }
+  .featuredResearch { flex-direction: column; align-items: start; }
+  .featuredCover { width: 104px; }
   .featuredResearch h2 { font-size: 1.5rem; }
+  .insight { grid-template-columns: 1fr; gap: 1rem; }
+  .insightCover { width: 112px; }
   .teamMember { flex-direction: row; }
 }
 @media (prefers-reduced-motion: reduce) { .home * { scroll-behavior: auto; } }
